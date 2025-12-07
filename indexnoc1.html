@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NOC Letter Generator</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            margin: 0;
+            padding: 20px;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+        }
+        
+        .form-container, .preview-container {
+            flex: 1;
+            min-width: 300px;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            padding: 25px;
+        }
+        
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+            margin-bottom: 30px;
+            width: 100%;
+        }
+        
+        h2 {
+            color: #3498db;
+            margin-top: 0;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        input, textarea, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.2);
+        }
+        
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+        
+        .checkbox-group {
+            background-color: #f9f9f9;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 10px;
+        }
+        
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .checkbox-item input {
+            width: auto;
+            margin-right: 10px;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+        
+        button {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        #generateBtn {
+            background-color: #3498db;
+            color: white;
+        }
+        
+        #generateBtn:hover {
+            background-color: #2980b9;
+        }
+        
+        #resetBtn {
+            background-color: #ecf0f1;
+            color: #2c3e50;
+        }
+        
+        #resetBtn:hover {
+            background-color: #d5dbdb;
+        }
+        
+        .preview-container {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        #letterPreview {
+            flex: 1;
+            background-color: #fefefe;
+            border: 1px solid #eee;
+            border-radius: 5px;
+            padding: 30px;
+            font-size: 16px;
+            line-height: 1.6;
+            white-space: pre-line;
+            overflow-y: auto;
+            font-family: 'Times New Roman', Times, serif;
+            margin-bottom: 20px;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .action-buttons button {
+            padding: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        #copyBtn {
+            background-color: #27ae60;
+            color: white;
+        }
+        
+        #copyBtn:hover {
+            background-color: #219653;
+        }
+        
+        #printBtn {
+            background-color: #f39c12;
+            color: white;
+        }
+        
+        #printBtn:hover {
+            background-color: #e67e22;
+        }
+        
+        #pdfBtn {
+            background-color: #9b59b6;
+            color: white;
+        }
+        
+        #pdfBtn:hover {
+            background-color: #8e44ad;
+        }
+        
+        .notification {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            background-color: #2ecc71;
+            color: white;
+            border-radius: 5px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+            opacity: 0;
+            transform: translateY(10px);
+            transition: all 0.3s;
+            z-index: 1000;
+        }
+        
+        .notification.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        /* Print styles */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            
+            .printable-letter, .printable-letter * {
+                visibility: visible;
+            }
+            
+            .printable-letter {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                font-family: 'Times New Roman', Times, serif;
+                font-size: 12pt;
+                line-height: 1.5;
+                padding: 20mm;
+            }
+            
+            .no-print {
+                display: none !important;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+            }
+            
+            .form-container, .preview-container {
+                width: 100%;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+        }
+        
+        /* Loading overlay for PDF generation */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            display: none;
+        }
+        
+        .loading-overlay.active {
+            display: flex;
+        }
+        
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid #3498db;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* Letterhead Preview Styles */
+        .letterhead-preview {
+            display: none;
+            position: absolute;
+            left: -9999px;
+            width: 210mm;
+            min-height: 297mm;
+            padding: 0;
+            margin: 0;
+            background-color: white;
+            font-family: 'Times New Roman', Times, serif;
+        }
+        
+        .letterhead-header {
+            background: linear-gradient(135deg, #1a2980 0%, #26d0ce 100%);
+            color: white;
+            padding: 30px 40px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .letterhead-header::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M11 18c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm48 25c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm-43-7c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm63 31c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM34 90c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm56-76c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM12 86c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm28-65c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm23-11c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-6 60c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm29 22c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zM32 63c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm57-13c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-9-21c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM60 91c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM35 41c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM12 60c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2z' fill='%23ffffff' fill-opacity='0.05' fill-rule='evenodd'/%3E%3C/svg%3E");
+            opacity: 0.3;
+        }
+        
+        .company-name {
+            font-size: 32px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            letter-spacing: 1px;
+            position: relative;
+            z-index: 2;
+        }
+        
+        .company-tagline {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-bottom: 15px;
+            position: relative;
+            z-index: 2;
+        }
+        
+        .sender-details {
+            background-color: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 10px;
+            position: relative;
+            z-index: 2;
+        }
+        
+        .sender-name {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .sender-address {
+            font-size: 14px;
+            line-height: 1.4;
+        }
+        
+        .letter-body {
+            padding: 40px;
+            font-size: 14pt;
+            line-height: 1.6;
+            color: #333;
+        }
+        
+        .letter-date {
+            text-align: right;
+            margin-bottom: 40px;
+            font-weight: bold;
+        }
+        
+        .letter-recipient {
+            margin-bottom: 30px;
+        }
+        
+        .letter-subject {
+            font-weight: bold;
+            margin-bottom: 30px;
+            color: #1a2980;
+            font-size: 16pt;
+        }
+        
+        .letter-content {
+            white-space: pre-line;
+            margin-bottom: 40px;
+        }
+        
+        .letter-closing {
+            margin-top: 60px;
+        }
+        
+        .signature-line {
+            margin-top: 50px;
+            padding-top: 20px;
+            border-top: 2px solid #1a2980;
+            width: 200px;
+        }
+        
+        .letter-footer {
+            background-color: #f8f9fa;
+            padding: 20px 40px;
+            border-top: 1px solid #eaeaea;
+            font-size: 10pt;
+            color: #666;
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        .footer-left, .footer-right {
+            width: 48%;
+        }
+        
+        .contact-info {
+            margin-bottom: 10px;
+        }
+        
+        .letter-id {
+            font-style: italic;
+            color: #999;
+            text-align: right;
+        }
+    </style>
+    <!-- jsPDF library for PDF generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+</head>
+<body>
+    <h1>No Objection Certificate (NOC) Letter Generator</h1>
+    
+    <div class="container">
+        <div class="form-container">
+            <h2>Letter Details</h2>
+            
+            <div class="form-group">
+                <label for="senderName">Sender's Name</label>
+                <input type="text" id="senderName" placeholder="Madhu Shekher Bhandari" value="Madhu Shekher Bhandari">
+            </div>
+            
+            <div class="form-group">
+                <label for="senderAddress">Sender's Address</label>
+                <textarea id="senderAddress" placeholder="Office 1006, Sobha Ivory 2, Business Bay, Dubai">Office 1006, Sobha Ivory 2, Business Bay, Dubai</textarea>
+            </div>
+            
+            <div class="form-group">
+                <label for="date">Date</label>
+                <input type="date" id="date">
+            </div>
+            
+            <div class="form-group">
+                <label for="recipient">Recipient</label>
+                <input type="text" id="recipient" placeholder="Nakheel" value="Nakheel">
+            </div>
+            
+            <div class="form-group">
+                <label for="building">Building Number/Name</label>
+                <input type="text" id="building" placeholder="N10" value="N10">
+            </div>
+            
+            <div class="form-group">
+                <label for="shop">Shop Number</label>
+                <input type="text" id="shop" placeholder="S16" value="S16">
+            </div>
+            
+            <div class="form-group">
+                <label for="tenant">Tenant Business Name</label>
+                <input type="text" id="tenant" placeholder="Locks and Key Experts" value="Locks and Key Experts">
+            </div>
+            
+            <div class="form-group">
+                <label>Activities Permitted (Check all that apply)</label>
+                <div class="checkbox-group">
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="roofAccess" checked>
+                        <label for="roofAccess">Roof Access for AC Service</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="interiorWork" checked>
+                        <label for="interiorWork">Interior Work (painting, cleaning, partitions, etc.)</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="signage" checked>
+                        <label for="signage">Signage Installation</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="acInstallation" checked>
+                        <label for="acInstallation">AC Installation</label>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="button-group">
+                <button id="generateBtn">Generate Letter</button>
+                <button id="resetBtn">Reset Form</button>
+            </div>
+        </div>
+        
+        <div class="preview-container">
+            <h2>Letter Preview</h2>
+            <div id="letterPreview">
+                Generated letter will appear here...
+            </div>
+            
+            <div class="action-buttons">
+                <button id="copyBtn">Copy to Clipboard</button>
+                <button id="printBtn">Print Letter</button>
+                <button id="pdfBtn">Save as PDF</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modern Letterhead for PDF -->
+    <div id="letterheadTemplate" class="letterhead-preview">
+        <div class="letterhead-header">
+            <div class="company-name">OFFICIAL NOC LETTER</div>
+            <div class="company-tagline">No Objection Certificate - Property Management</div>
+            <div class="sender-details">
+                <div class="sender-name" id="pdfSenderName">Madhu Shekher Bhandari</div>
+                <div class="sender-address" id="pdfSenderAddress">Office 1006, Sobha Ivory 2, Business Bay, Dubai</div>
+            </div>
+        </div>
+        
+        <div class="letter-body">
+            <div class="letter-date" id="pdfDate">Friday, November 21, 2025</div>
+            
+            <div class="letter-recipient">
+                To<br>
+                <span id="pdfRecipient">Nakheel</span>
+            </div>
+            
+            <div class="letter-subject" id="pdfSubject">
+                SUB: N10 Shop S16 NOC - MOVE IN / Roof Access / Signage Installation
+            </div>
+            
+            <div class="letter-content" id="pdfContent">
+                Dear Sir,
+
+                This is to inform you that I have rented my Shop S16, N10 Building to Locks and Key Experts.
+
+                With reference to the lease contract, I hereby issuing the No Objection Certificate for my tenant to perform service the air conditioner outdoor unit by accessing the building roof top, interior work (painting, cleaning, Partition installation etc.), Signage Installation, AC installation in compliance with Nakheel community management regulations.
+
+                I request you to treat this as my official NOC for all the activities related to the move in procedure and to do the necessary.
+
+                Expect your kind cooperation in this regard.
+            </div>
+            
+            <div class="letter-closing">
+                Regards,<br><br><br>
+                <div class="signature-line"></div>
+                <div id="pdfSignature">MADHU SHEKHER BHANDARI</div>
+            </div>
+        </div>
+        
+        <div class="letter-footer">
+            <div class="footer-left">
+                <div class="contact-info">
+                    <strong>Contact Information:</strong><br>
+                    Email: prabhu@mkp.ae | Phone: +971 55 7761539
+                </div>
+                <div>
+                    This is an official No Objection Certificate issued by the property owner.
+                </div>
+            </div>
+            <div class="footer-right">
+                <div class="letter-id">
+                    Document ID: NOC-<span id="pdfDocId">20251121-001</span><br>
+                    Generated on: <span id="pdfGenDate">November 21, 2025</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Loading overlay for PDF generation -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="spinner"></div>
+        <div style="color: white; font-size: 18px;">Generating PDF...</div>
+    </div>
+    
+    <div class="notification" id="notification">Letter copied to clipboard!</div>
+
+    <script>
+        // Set default date to today
+        document.getElementById('date').valueAsDate = new Date();
+        
+        // Generate letter function
+        function generateLetter() {
+            const senderName = document.getElementById('senderName').value || "[Sender's Name]";
+            const senderAddress = document.getElementById('senderAddress').value || "[Sender's Address]";
+            const dateValue = document.getElementById('date').value;
+            const recipient = document.getElementById('recipient').value || "[Recipient]";
+            const building = document.getElementById('building').value || "[Building]";
+            const shop = document.getElementById('shop').value || "[Shop]";
+            const tenant = document.getElementById('tenant').value || "[Tenant Business]";
+            
+            // Format date
+            const dateObj = dateValue ? new Date(dateValue) : new Date();
+            const formattedDate = dateObj.toLocaleDateString('en-US', { 
+                weekday: 'long', 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric' 
+            });
+            
+            // Get checked activities
+            const activities = [];
+            if (document.getElementById('roofAccess').checked) {
+                activities.push("service the air conditioner outdoor unit by accessing the building roof top");
+            }
+            if (document.getElementById('interiorWork').checked) {
+                activities.push("interior work (painting, cleaning, Partition installation etc.)");
+            }
+            if (document.getElementById('signage').checked) {
+                activities.push("Signage Installation");
+            }
+            if (document.getElementById('acInstallation').checked) {
+                activities.push("AC installation");
+            }
+            
+            // Format activities list
+            let activitiesText = "";
+            if (activities.length > 0) {
+                if (activities.length === 1) {
+                    activitiesText = activities[0];
+                } else if (activities.length === 2) {
+                    activitiesText = `${activities[0]} and ${activities[1]}`;
+                } else {
+                    activitiesText = activities.slice(0, -1).join(', ') + ', and ' + activities[activities.length - 1];
+                }
+            }
+            
+            // Build subject line based on selected activities
+            let subjectActivities = [];
+            if (document.getElementById('roofAccess').checked) subjectActivities.push("Roof Access");
+            if (document.getElementById('signage').checked) subjectActivities.push("Signage Installation");
+            if (subjectActivities.length === 0) subjectActivities.push("MOVE IN");
+            
+            const subjectLine = `${building} Shop ${shop} NOC - MOVE IN${subjectActivities.length > 0 ? ' / ' + subjectActivities.join(' / ') : ''}`;
+            
+            // Generate the letter content
+            const letterContent = `Dear Sir,
+
+This is to inform you that I have rented my Shop ${shop}, ${building} Building to ${tenant}.
+
+With reference to the lease contract, I hereby issuing the No Objection Certificate for my tenant to perform ${activitiesText} in compliance with ${recipient} community management regulations.
+
+I request you to treat this as my official NOC for all the activities related to the move in procedure and to do the necessary.
+
+Expect your kind cooperation in this regard.`;
+            
+            // Generate the simple letter for preview
+            const simpleLetter = `${senderName.toUpperCase()}
+
+${senderAddress}
+
+${formattedDate}
+
+To
+${recipient}
+
+SUB: ${subjectLine}
+
+${letterContent}
+
+Regards
+
+${senderName.toUpperCase()}`;
+            
+            // Display the letter in preview
+            document.getElementById('letterPreview').textContent = simpleLetter;
+            
+            return {
+                senderName,
+                senderAddress,
+                formattedDate,
+                recipient,
+                building,
+                shop,
+                tenant,
+                subjectLine,
+                letterContent,
+                activitiesText
+            };
+        }
+        
+        // Update letterhead template
+        function updateLetterheadTemplate() {
+            const letterData = generateLetter();
+            
+            // Update the letterhead template
+            document.getElementById('pdfSenderName').textContent = letterData.senderName;
+            document.getElementById('pdfSenderAddress').textContent = letterData.senderAddress;
+            document.getElementById('pdfDate').textContent = letterData.formattedDate;
+            document.getElementById('pdfRecipient').textContent = letterData.recipient;
+            document.getElementById('pdfSubject').textContent = `SUB: ${letterData.subjectLine}`;
+            document.getElementById('pdfContent').textContent = letterData.letterContent;
+            document.getElementById('pdfSignature').textContent = letterData.senderName.toUpperCase();
+            
+            // Generate document ID
+            const dateObj = new Date();
+            const docId = `${dateObj.getFullYear()}${String(dateObj.getMonth()+1).padStart(2, '0')}${String(dateObj.getDate()).padStart(2, '0')}-${String(Math.floor(Math.random() * 999) + 1).padStart(3, '0')}`;
+            document.getElementById('pdfDocId').textContent = docId;
+            
+            // Update generation date
+            const genDate = dateObj.toLocaleDateString('en-US', { 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric' 
+            });
+            document.getElementById('pdfGenDate').textContent = genDate;
+        }
+        
+        // Copy to clipboard function
+        function copyToClipboard() {
+            const letterData = generateLetter();
+            const simpleLetter = `${letterData.senderName.toUpperCase()}\n\n${letterData.senderAddress}\n\n${letterData.formattedDate}\n\nTo\n${letterData.recipient}\n\nSUB: ${letterData.subjectLine}\n\n${letterData.letterContent}\n\nRegards\n\n${letterData.senderName.toUpperCase()}`;
+            
+            navigator.clipboard.writeText(simpleLetter).then(() => {
+                showNotification("Letter copied to clipboard!", "#2ecc71");
+            }).catch(err => {
+                console.error('Failed to copy: ', err);
+                showNotification("Failed to copy letter to clipboard", "#e74c3c");
+            });
+        }
+        
+        // Print function
+        function printLetter() {
+            updateLetterheadTemplate();
+            
+            // Create a print window with the letterhead
+            const printWindow = window.open('', '_blank');
+            const letterheadHTML = document.getElementById('letterheadTemplate').outerHTML;
+            
+            printWindow.document.write(`
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <title>NOC Letter - ${document.getElementById('building').value} ${document.getElementById('shop').value}</title>
+                    <style>
+                        body {
+                            font-family: 'Times New Roman', Times, serif;
+                            margin: 0;
+                            padding: 0;
+                        }
+                        .letterhead-preview {
+                            width: 210mm;
+                            min-height: 297mm;
+                            padding: 0;
+                            margin: 0;
+                            background-color: white;
+                            font-family: 'Times New Roman', Times, serif;
+                        }
+                        .letterhead-header {
+                            background: linear-gradient(135deg, #1a2980 0%, #26d0ce 100%);
+                            color: white;
+                            padding: 30px 40px;
+                            position: relative;
+                            overflow: hidden;
+                        }
+                        .company-name {
+                            font-size: 32px;
+                            font-weight: bold;
+                            margin-bottom: 10px;
+                            letter-spacing: 1px;
+                        }
+                        .company-tagline {
+                            font-size: 14px;
+                            opacity: 0.9;
+                            margin-bottom: 15px;
+                        }
+                        .sender-details {
+                            background-color: rgba(255, 255, 255, 0.1);
+                            padding: 15px;
+                            border-radius: 8px;
+                            margin-top: 10px;
+                        }
+                        .sender-name {
+                            font-size: 18px;
+                            font-weight: bold;
+                            margin-bottom: 5px;
+                        }
+                        .sender-address {
+                            font-size: 14px;
+                            line-height: 1.4;
+                        }
+                        .letter-body {
+                            padding: 40px;
+                            font-size: 14pt;
+                            line-height: 1.6;
+                            color: #333;
+                        }
+                        .letter-date {
+                            text-align: right;
+                            margin-bottom: 40px;
+                            font-weight: bold;
+                        }
+                        .letter-recipient {
+                            margin-bottom: 30px;
+                        }
+                        .letter-subject {
+                            font-weight: bold;
+                            margin-bottom: 30px;
+                            color: #1a2980;
+                            font-size: 16pt;
+                        }
+                        .letter-content {
+                            white-space: pre-line;
+                            margin-bottom: 40px;
+                        }
+                        .letter-closing {
+                            margin-top: 60px;
+                        }
+                        .signature-line {
+                            margin-top: 50px;
+                            padding-top: 20px;
+                            border-top: 2px solid #1a2980;
+                            width: 200px;
+                        }
+                        .letter-footer {
+                            background-color: #f8f9fa;
+                            padding: 20px 40px;
+                            border-top: 1px solid #eaeaea;
+                            font-size: 10pt;
+                            color: #666;
+                            display: flex;
+                            justify-content: space-between;
+                        }
+                        .footer-left, .footer-right {
+                            width: 48%;
+                        }
+                        .contact-info {
+                            margin-bottom: 10px;
+                        }
+                        @media print {
+                            @page {
+                                margin: 0;
+                            }
+                            body {
+                                margin: 0;
+                                padding: 0;
+                            }
+                        }
+                    </style>
+                </head>
+                <body>
+                    ${letterheadHTML}
+                    <script>
+                        window.onload = function() {
+                            window.print();
+                            setTimeout(function() {
+                                window.close();
+                            }, 100);
+                        };
+                    <\/script>
+                </body>
+                </html>
+            `);
+            printWindow.document.close();
+        }
+        
+        // Generate PDF with modern letterhead
+        function generatePDF() {
+            showLoading(true);
+            updateLetterheadTemplate();
+            
+            // Make the letterhead template visible for html2canvas
+            const letterhead = document.getElementById('letterheadTemplate');
+            letterhead.style.display = 'block';
+            letterhead.style.position = 'absolute';
+            letterhead.style.left = '0';
+            letterhead.style.top = '0';
+            
+            // Use html2canvas to capture the letterhead
+            html2canvas(letterhead, {
+                scale: 2,
+                useCORS: true,
+                logging: false,
+                backgroundColor: '#ffffff'
+            }).then(canvas => {
+                const imgData = canvas.toDataURL('image/png');
+                
+                // Hide the letterhead again
+                letterhead.style.display = 'none';
+                
+                const { jsPDF } = window.jspdf;
+                const pdf = new jsPDF({
+                    orientation: 'portrait',
+                    unit: 'mm',
+                    format: 'a4'
+                });
+                
+                const pdfWidth = pdf.internal.pageSize.getWidth();
+                const pdfHeight = pdf.internal.pageSize.getHeight();
+                
+                // Add the letterhead image to the PDF
+                pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
+                
+                // Save the PDF
+                const fileName = `NOC_Letter_${document.getElementById('building').value}_${document.getElementById('shop').value}_${new Date().toISOString().slice(0, 10)}.pdf`;
+                pdf.save(fileName);
+                
+                showLoading(false);
+                showNotification("PDF with modern letterhead saved successfully!", "#2ecc71");
+            }).catch(error => {
+                console.error('Error generating PDF:', error);
+                letterhead.style.display = 'none';
+                showLoading(false);
+                showNotification("Error generating PDF. Trying alternative method...", "#e74c3c");
+                
+                // Fallback to simple PDF generation
+                setTimeout(generateSimplePDF, 500);
+            });
+        }
+        
+        // Simple PDF generation as fallback
+        function generateSimplePDF() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF({
+                orientation: 'portrait',
+                unit: 'mm',
+                format: 'a4'
+            });
+            
+            const letterData = generateLetter();
+            
+            // Add simple header
+            doc.setFillColor(26, 41, 128);
+            doc.rect(0, 0, 210, 30, 'F');
+            
+            doc.setTextColor(255, 255, 255);
+            doc.setFontSize(20);
+            doc.setFont('helvetica', 'bold');
+            doc.text('OFFICIAL NOC LETTER', 105, 15, { align: 'center' });
+            
+            doc.setFontSize(10);
+            doc.text('No Objection Certificate - Property Management', 105, 22, { align: 'center' });
+            
+            // Reset text color
+            doc.setTextColor(0, 0, 0);
+            
+            // Add sender info
+            doc.setFontSize(12);
+            doc.setFont('helvetica', 'bold');
+            doc.text(letterData.senderName, 20, 45);
+            
+            doc.setFontSize(10);
+            doc.setFont('helvetica', 'normal');
+            const addressLines = doc.splitTextToSize(letterData.senderAddress, 100);
+            doc.text(addressLines, 20, 52);
+            
+            // Add date
+            doc.setFont('helvetica', 'bold');
+            doc.text(letterData.formattedDate, 190, 45, { align: 'right' });
+            
+            // Add recipient
+            doc.setFontSize(11);
+            doc.text('To', 20, 75);
+            doc.setFont('helvetica', 'bold');
+            doc.text(letterData.recipient, 20, 82);
+            
+            // Add subject
+            doc.setFontSize(12);
+            doc.setTextColor(26, 41, 128);
+            doc.text(`SUB: ${letterData.subjectLine}`, 20, 95);
+            
+            // Add letter content
+            doc.setTextColor(0, 0, 0);
+            doc.setFontSize(11);
+            const contentLines = doc.splitTextToSize(letterData.letterContent, 170);
+            doc.text(contentLines, 20, 110);
+            
+            // Add signature
+            doc.setFont('helvetica', 'bold');
+            doc.text('Regards,', 20, 180);
+            doc.setLineWidth(0.5);
+            doc.line(20, 200, 70, 200);
+            doc.text(letterData.senderName.toUpperCase(), 20, 210);
+            
+            // Add footer with updated contact info
+            doc.setFontSize(8);
+            doc.setFont('helvetica', 'normal');
+            doc.setTextColor(100, 100, 100);
+            doc.text('Email: prabhu@mkp.ae | Phone: +971 55 7761539', 105, 275, { align: 'center' });
+            doc.text('This is an official No Objection Certificate issued by the property owner.', 105, 280, { align: 'center' });
+            
+            const fileName = `NOC_Letter_${document.getElementById('building').value}_${document.getElementById('shop').value}_${new Date().toISOString().slice(0, 10)}.pdf`;
+            doc.save(fileName);
+            
+            showLoading(false);
+            showNotification("PDF saved successfully!", "#2ecc71");
+        }
+        
+        // Reset form function
+        function resetForm() {
+            document.getElementById('senderName').value = "Madhu Shekher Bhandari";
+            document.getElementById('senderAddress').value = "Office 1006, Sobha Ivory 2, Business Bay, Dubai";
+            document.getElementById('date').valueAsDate = new Date();
+            document.getElementById('recipient').value = "Nakheel";
+            document.getElementById('building').value = "N10";
+            document.getElementById('shop').value = "S16";
+            document.getElementById('tenant').value = "Locks and Key Experts";
+            
+            // Check all checkboxes
+            document.getElementById('roofAccess').checked = true;
+            document.getElementById('interiorWork').checked = true;
+            document.getElementById('signage').checked = true;
+            document.getElementById('acInstallation').checked = true;
+            
+            // Generate letter with default values
+            generateLetter();
+        }
+        
+        // Show notification function
+        function showNotification(message, backgroundColor = "#2ecc71") {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.style.backgroundColor = backgroundColor;
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+        
+        // Show/hide loading overlay
+        function showLoading(show) {
+            const loadingOverlay = document.getElementById('loadingOverlay');
+            if (show) {
+                loadingOverlay.classList.add('active');
+            } else {
+                loadingOverlay.classList.remove('active');
+            }
+        }
+        
+        // Event listeners
+        document.getElementById('generateBtn').addEventListener('click', generateLetter);
+        document.getElementById('resetBtn').addEventListener('click', resetForm);
+        document.getElementById('copyBtn').addEventListener('click', copyToClipboard);
+        document.getElementById('printBtn').addEventListener('click', printLetter);
+        document.getElementById('pdfBtn').addEventListener('click', generatePDF);
+        
+        // Generate initial letter on page load
+        generateLetter();
+        
+        // Also generate letter when any input changes
+        const inputs = document.querySelectorAll('input, textarea, select');
+        inputs.forEach(input => {
+            input.addEventListener('input', generateLetter);
+        });
+        
+        const checkboxes = document.querySelectorAll('input[type="checkbox"]');
+        checkboxes.forEach(checkbox => {
+            checkbox.addEventListener('change', generateLetter);
+        });
+    </script>
+</body>
+</html>
